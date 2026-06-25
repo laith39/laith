@@ -1,0 +1,19 @@
+name: Live Stream to Kick
+
+on:
+  workflow_dispatch:
+
+jobs:
+  stream:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Install FFmpeg and yt-dlp
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y ffmpeg python3-pip
+        sudo wget https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp -O /usr/local/bin/yt-dlp
+        sudo chmod a+rx /usr/local/bin/yt-dlp
+
+    - name: Start Streaming
+      run: |
+        yt-dlp -g "https://www.youtube.com/watch?v=bNyUyrR0PHo" | timer 0 xargs -I {} ffmpeg -re -i "{}" -c:v copy -c:a aac -f flv "${{ secrets.KICK_URL }}/${{ secrets.KICK_KEY }}"
